@@ -1,0 +1,23 @@
+{
+  "name": "jack-zhao",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/legacy.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@playwright/test": "^1.66.1",
+    "astro": "^7.5.3"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

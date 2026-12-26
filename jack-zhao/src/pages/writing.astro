@@ -1,0 +1,23 @@
+---
+import Site from '../layouts/Site.astro'
+import {posts,url} from '../posts'
+---
+<Site title="Writing">
+<article><h1>Writing</h1>
+<input type="search" aria-label="Filter posts" placeholder="Search titles, tags or years…"/>
+<p id="empty" hidden>No matching posts.</p>
+{(await posts()).map(({data})=>
+<a class="row" lang={data.lang} href={url(data.path+'/')}><small>{data.date.slice(0,10)} · {data.tags}</small>{data.title}</a>)}
+</article>
+<script>
+const input=document.querySelector('input')!
+input.oninput=()=>{
+  let count=0
+  for(const row of document.querySelectorAll<HTMLElement>('.row')){
+    row.hidden=!row.textContent?.toLowerCase().includes(input.value.trim().toLowerCase())
+    if(!row.hidden)count++
+  }
+  document.querySelector<HTMLElement>('#empty')!.hidden=count>0
+}
+</script>
+</Site>

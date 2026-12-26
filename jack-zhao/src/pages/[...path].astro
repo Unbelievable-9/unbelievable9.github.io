@@ -1,0 +1,66 @@
+---
+import {render} from 'astro:content'
+import Site from '../layouts/Site.astro'
+import {posts,url} from '../posts'
+export async function getStaticPaths(){
+  const all=await posts()
+  return all.map((post,i)=>({
+    params:{path:post.data.path},
+    props:{post, newer:all[i-1]?.data, older:all[i+1]?.data}
+  }))
+}
+const {post,older,newer}=Astro.props
+const {Content,headings}=await render(post)
+const sections=headings.filter(h=>h.depth===2)
+const zh=post.data.lang==='zh'
+const text=post.body || ''
+const han=text.match(/\p{Script=Han}/gu)?.length || 0
+const words=text.match(/[a-zA-Z0-9]+/g)?.length || 0
+const minutes=Math.max(1,Math.ceil(han/400+words/220))
+---
+<Site title={post.data.title} lang={post.data.lang}>
+<article>
+<small>{post.data.date.slice(0,10)} · {post.data.tags} · {minutes}{zh?" 分钟阅读":" min read"}</small>
+<h1>{post.data.title}</h1>
+{sections.length>1 && <details class="toc">
+  <summary>{zh?'文章目录':'Contents'}</summary>
+  <ol>{sections.map(h=><li><a href={'#'+h.slug}>{h.text}</a></li>)}</ol>
+</details>}
+<Content/>
+<nav class="related" aria-label="Adjacent posts">
+  {older && <a href={url(older.path+'/')}><small>{zh?'上一篇':'Older'}</small>{older.title}</a>}
+  {newer && <a href={url(newer.path+'/')}><small>{zh?'下一篇':'Newer'}</small>{newer.title}</a>}
+</nav>
+<a class="row" href={url('writing/')}>← All writing</a>
+</article>
+<script>
+for(const pre of document.querySelectorAll('article pre')){
+  const copy=document.createElement('button')
+  const zh=document.documentElement.lang==='zh'
+  const label=zh?'复制代码':'Copy code'
+  copy.className='copy'
+  copy.textContent=label
+  copy.onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(pre.textContent || '')
+      copy.textContent=zh?'已复制':'Copied'
+    }catch{
+      copy.textContent=zh?'请手动复制':'Copy manually'
+    }
+    setTimeout(()=>copy.textContent=label,2000)
+  }
+  pre.before(copy)
+}
+
+for (const img of document.querySelectorAll<HTMLImageElement>('article img')){
+  const fallback=()=>{
+    const a=document.createElement('a')
+    a.href=img.src
+    a.textContent='查看原图 ↗ '+(img.alt||img.title)
+    img.replaceWith(a)
+  }
+  img.addEventListener('error',fallback)
+  if(img.complete&&!img.naturalWidth)fallback()
+}
+</script>
+</Site>

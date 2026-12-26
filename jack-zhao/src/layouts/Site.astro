@@ -1,0 +1,33 @@
+---
+import '../styles/global.css'
+import {url} from '../posts'
+const {title, lang='en'} = Astro.props
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{title} · Jack Zhao</title>
+<meta name="description" content={title + ' · Engineering notes by Jack Zhao, senior software engineer working on financial systems.'}/>
+<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+<link rel="alternate" type="application/rss+xml" href={url('rss.xml')} title="Jack Zhao"/>
+<script is:inline>
+try {document.documentElement.classList.toggle('light',localStorage.theme==='light')} catch {}
+</script>
+</head>
+<body>
+<header>
+<a class="brand" href={url()}>JZ<span>.</span></a>
+<nav><a href={url('writing/')}>Writing</a><a href={url('#projects')}>Projects</a><a href={url('about/')}>About</a></nav>
+<button aria-label="Toggle colour theme">◐</button>
+</header>
+<main><slot/></main>
+<footer><a href={url()}>Jack Zhao · Chengdu, China</a><a href={url('rss.xml')}>RSS ↗</a></footer>
+<script>
+document.querySelector('header button')?.addEventListener('click',()=>{
+  const light=document.documentElement.classList.toggle('light')
+  try {localStorage.theme=light?'light':'dark'} catch {}
+})
+</script>
+</body></html>
